@@ -354,6 +354,25 @@ test("resolve: if the player is the embed and it does not connect, the browser i
   assert.equal(captures.length, 0);
 });
 
+test("resolve: streamx99.com goes to the player by path and skips /drm/ pages without the browser", async () => {
+  for (const [embed, host] of [
+    ["https://streamx99.com/global1.php?stream=directo", "streamtp99a.sbs"],
+    ["https://streamx99.com/global2.php?stream=directo", "la18hd.su"],
+  ]) {
+    captures = [];
+    requests.length = 0;
+    const s = await resolve(embed);
+    assert.equal(captures.length, 0, embed);
+    assert.equal(s.url, "https://99.cdn.example:443/global/directo/index.m3u8?token=t&ip=1.2.3.4");
+    assert.equal(new URL(requests[0].url).hostname, host);
+  }
+  assert.equal(requests[0].options.headers.Referer, "https://streamx99.com/");
+  captures = [];
+  await assert.rejects(resolve("https://streamx99.com/drm/canal5.php"), (e) => e.code === "not_found" && e.unreachable);
+  assert.equal(captures.length, 0);
+  for (const h of ["streamx99.com", "*.streamx99.com"]) assert.ok(manifest.hosts.includes(h), h);
+});
+
 test("resolve: spf24live.st without iframe answers not_found", async () => {
   await assert.rejects(resolve("https://spf24live.st/channels/sin-iframe.php"), (e) => e.code === "not_found");
 });

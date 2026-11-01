@@ -5,10 +5,10 @@
 
 // The only place with the schedule's domain. If it changes, change it here and in "hosts" of kino-plugin.json
 // (a JSON cannot read it; a test checks that both match).
-export const BASE = "https://alangulotv.sx";
+export const BASE = "https://alangulotv.st";
 // Must match "version" in kino-plugin.json (a test checks it). It is written to the log on every
 // resolve to know for sure which version runs on the device: Kino does not print it.
-export const VERSION = "0.8.2";
+export const VERSION = "0.8.3";
 const SCHEDULE_URL = BASE + "/agenda.php";
 const MIME_HLS = "application/vnd.apple.mpegurl";
 // Home is a single "Todos" row (Kino allows 20 rows of 60 items) and Live has the "Todos" category.
@@ -109,8 +109,33 @@ const EXTRACTORS = {
     method("direct", extractPlayback((stream, embed) => embed, la18hdHeaders(BASE + "/"))),
     method("browser", extractByNetwork({ referer: BASE + "/" })),
   ],
+  // streamx99.com (November 2026) fronts both players by path, with the same obfuscated iframe as latamzy:
+  // global1.php -> streamtp99a.sbs, global2.php -> la18hd.su. /drm/ pages play an encrypted DASH (Bitmovin) that Kino
+  // cannot play, so they are skipped without opening the browser.
+  "streamx99.com": [
+    method("direct", byPath({
+      "/global1.php": extractPlayback((stream) => "https://streamtp99a.sbs/global1.php?stream=" + stream),
+      "/global2.php": extractPlayback((stream) => "https://la18hd.su/vivo/canales.php?stream=" + stream, la18hdHeaders("https://streamx99.com/")),
+    })),
+    method("browser", extractByNetwork({ referer: BASE + "/" })),
+  ],
 };
 export const SERVERS = Object.keys(EXTRACTORS);
+
+// Picks the extractor by the embed's path. A /drm/ page is not tried with any other method either.
+function byPath(extractors) {
+  return (embed) => {
+    const { pathname, hostname } = new URL(embed);
+    if (pathname.startsWith("/drm/")) {
+      const error = kino.error("not_found", "encrypted channel not supported: " + hostname + pathname);
+      error.unreachable = true;
+      throw error;
+    }
+    const extract = extractors[pathname];
+    if (!extract) throw kino.error("not_found", "unknown path: " + hostname + pathname);
+    return extract(embed);
+  };
+}
 
 function method(name, extract) {
   return { name, extract };

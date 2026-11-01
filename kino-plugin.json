@@ -1,13 +1,13 @@
 {
   "id": "events-from-alangulotv",
   "name": "Eventos de AlAnguloTV",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "apiVersion": 6,
   "entry": "plugin.js",
   "description": "Eventos deportivos en vivo de la agenda de alangulotv",
   "hosts": [
-    "alangulotv.sx",
-    "*.alangulotv.sx",
+    "alangulotv.st",
+    "*.alangulotv.st",
     "spf24live.st",
     "*.spf24live.st",
     "tossequip.net",
@@ -25,7 +25,9 @@
     "vivolatam1.com",
     "*.vivolatam1.com",
     "traitaunt.net",
-    "*.traitaunt.net"
+    "*.traitaunt.net",
+    "streamx99.com",
+    "*.streamx99.com"
   ],
   "capabilities": [
     "home",

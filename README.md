@@ -1,16 +1,16 @@
 # Eventos de AlAnguloTV
 
-Plugin de [Kino](https://kinotvapp.github.io/kino-plugins/) con la agenda de <https://alangulotv.sx/> como canales en vivo (`kino-plugin.json` y `plugin.js` en la raíz), más una CLI de Node para scrapear los links y extraer los m3u8 (`cli/`).
+Plugin de [Kino](https://kinotvapp.github.io/kino-plugins/) con la agenda de <https://alangulotv.st/> como canales en vivo (`kino-plugin.json` y `plugin.js` en la raíz), más una CLI de Node para scrapear los links y extraer los m3u8 (`cli/`).
 
 ## CLI (`cli/`)
 
-Scraper con Node.js (fetch nativo + cheerio). Por defecto extrae los links `<a href="/eventos.html...">` de <https://alangulotv.sx/> (incluido el iframe de la agenda).
+Scraper con Node.js (fetch nativo + cheerio). Por defecto extrae los links `<a href="/eventos.html...">` de <https://alangulotv.st/> (incluido el iframe de la agenda).
 
 ## Uso
 
 ```bash
 npm install
-npm run schedule                 # alangulotv.sx, prefijo /eventos.html
+npm run schedule                 # alangulotv.st, prefijo /eventos.html
 npm run schedule -- <url> <prefijo>   # URL y prefijo de href personalizados
 ```
 
@@ -45,6 +45,7 @@ Cada dominio de embed tiene en `EXTRACTORS` (`plugin.js`) una **lista de método
 | Embed | Métodos | Cómo |
 |---|---|---|
 | `spf24live.st` | `decrypt` | Lee con `kino.fetch` el iframe del reproductor (`missflight.net`, ahora `tossequip.net`; Referer `spf24live.st`, User-Agent de Chrome) y descifra el m3u8 de `window._econfig`. El navegador oculto no sirve: el reproductor rechaza el User-Agent del WebView de Android (`; wv`). |
+| `streamx99.com` | `direct`, `browser` | Desde noviembre de 2026 reparte por ruta, con el mismo iframe ofuscado que latamzy: `global1.php?stream=…` va al reproductor de `streamtp99a.sbs` y `global2.php?stream=…` al de `la18hd.su`. Las páginas `/drm/…` reproducen un DASH cifrado (Bitmovin) que Kino no puede reproducir: se saltan sin abrir el navegador. |
 | `vivolatam1.com` | `decrypt` | Desde octubre de 2026 reemplaza a `spf24live.st`: la misma página y el mismo reproductor, con el iframe en `traitaunt.net`. El Referer del iframe es el dominio de la página. |
 | `latamzy.com` | `direct`, `browser` | `direct`: el reproductor `streamtp99a.sbs/global1.php?stream=…` trae el m3u8 en texto plano (`playbackURL`). |
 | `sudamericafy.com` | `direct`, `browser` | `direct`: el reproductor `la18hd.su/vivo/canales.php?stream=…`, que solo responde a una carga que parece un iframe (`Sec-Fetch-Dest: iframe`); desde octubre de 2026 trae el m3u8 en `window.CDNPEER = {"src": …}`. |
